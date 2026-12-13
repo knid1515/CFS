@@ -2,7 +2,7 @@
 
 ## โปรแกรมสร้างพรอมต์ออกแบบเหรียญโปรยทานและบรรจุภัณฑ์
 
-![Version](https://img.shields.io/badge/Version-1.4-7936ad)
+![Version](https://img.shields.io/badge/Version-1.5-7936ad)
 ![Platform](https://img.shields.io/badge/Platform-GitHub%20Pages-blue)
 ![HTML](https://img.shields.io/badge/HTML-Single%20File-orange)
 
@@ -105,3 +105,16 @@ URL เป้าหมาย: https://knid1515.github.io/CFS/
 - ใบไม้และธรรมชาติ
 - หัวใจและลูกโป่ง
 - กรอบทองหรูหรา
+
+
+## V1.5 — School Decoration Edition
+
+- เพิ่มองค์ประกอบตกแต่งจาก 10 เป็น 16 รายการ
+- โรงเรียน
+- เสาธงพร้อมธงชาติไทย
+- อาคารเรียน
+- อาคารเรียน ๒ ชั้น
+- อาคารเรียน ๓ ชั้น
+- อาคารเรียน ๔ ชั้น
+- รองรับการเลือกหลายรายการและบันทึก Local Storage
+- อัปเดต MASTER PROMPT V2.6
