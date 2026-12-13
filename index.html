@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Coin Favor Studio | CFS V1.2</title>
+<title>Coin Favor Studio | CFS V1.3</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: system-ui,sans-serif; background: #f5f2fa; color: #29213b; }
@@ -35,7 +35,7 @@ small { color: #6b6078; }
 </style>
 </head>
 <body>
-<header><button id="toggle" aria-label="เมนู" aria-expanded="true">☰</button><strong>Coin Favor Studio · CFS V1.2</strong></header>
+<header><button id="toggle" aria-label="เมนู" aria-expanded="true">☰</button><strong>Coin Favor Studio · CFS V1.3</strong></header>
 <nav id="nav">
 <button data-page="editor" class="active">✦ สร้างพรอมต์</button>
 <button id="navPrompt">▤ คำสั่ง PROMPT</button>
@@ -43,7 +43,7 @@ small { color: #6b6078; }
 </nav>
 <main>
 <section id="editor">
-<div class="hero"><h1>ออกแบบบรรจุภัณฑ์กระดาษ</h1><p>เหรียญโปรยทาน · ถุงหูหิ้ว · ซองใส่ของ</p><button class="secondary" id="start">เริ่มออกแบบ</button>
+<div class="hero"><h1>ออกแบบบรรจุภัณฑ์กระดาษ</h1><p>เหรียญโปรยทาน · ถุงหูหิ้ว · ซองใส่ของ · กล่องพับพร้อมฝาปิด</p><button class="secondary" id="start">เริ่มออกแบบ</button>
 <button id="heroPrompt">✨ สร้างคำสั่ง PROMPT</button></div>
 <div class="grid" id="fields">
 <div class="card"><h2>1. ข้อมูลการจัดงาน</h2>
@@ -123,7 +123,8 @@ options('count',['1','2','4']);
 const models = {
   'เหรียญโปรยทาน':['สลักหัวใจ 4 กลีบ','ดอกบัว 4 กลีบ','ซองพับแบน'],
   'ถุงหูหิ้ว':['หูหิ้วเจาะในตัว','หูหิ้วทรงหัวใจ','ถุงทรงสี่เหลี่ยม'],
-  'ซองใส่ของ':['ซองฝาพับ','ซองสลักล็อก','ซองทรงกระเป๋า']
+  'ซองใส่ของ':['ซองฝาพับ','ซองสลักล็อก','ซองทรงกระเป๋า'],
+  'กล่องพับพร้อมฝาปิด':['กล่องฝาเสียบ','กล่องฝาล็อก','กล่องฝาพับติดตัว','กล่องฝาครอบแยก','กล่องทรงของขวัญ']
 };
 options('kind',Object.keys(models));
 function modelOptions() {
@@ -167,17 +168,25 @@ function update() {
   $('coinDiagram').hidden = !isCoin || s.model === 'ซองพับแบน';
   $('packDiagram').hidden = !$('coinDiagram').hidden;
   const bag = s.kind === 'ถุงหูหิ้ว';
+  const box = s.kind === 'กล่องพับพร้อมฝาปิด';
   $('packArt').innerHTML = `<g fill="${colors[s.color]}" stroke="#302044" stroke-width="2"><path d="${bag?'M55 85 L75 25 H225 L245 85 H280 V230 H245 L225 275 H75 L55 230 H20 V85Z':'M65 85 L150 15 L235 85 L280 115 V220 L235 240 L150 285 L65 240 L20 220 V115Z'}"/><rect x="65" y="85" width="170" height="155" fill="none" stroke="white" stroke-dasharray="6 4"/>${bag?'<rect x="110" y="40" width="80" height="25" rx="12" fill="white"/>':''}</g>`;
+  if (box) {
+    $('packArt').innerHTML = `<g fill="${colors[s.color]}" stroke="#302044" stroke-width="2"><path d="M105 15 H195 L205 35 V65 H245 V105 H285 V195 H245 V235 H195 V275 H105 V235 H55 V195 H15 V105 H55 V65 H95 V35 Z"/><g fill="none" stroke="white" stroke-dasharray="5 4"><rect x="105" y="105" width="90" height="90"/><path d="M105 65 H195 M105 35 H195 M55 105 V195 M245 105 V195 M105 235 H195 M105 65 V105 M195 65 V105 M105 195 V235 M195 195 V235"/></g></g>`;
+  }
   const n = Number(s.size);
   const m = Number(s.flatH);
   const capacity = n > 0 && m > 0 ? Math.floor((w-0.8)/(n+0.2))*Math.floor((h-0.8)/(m+0.2)) : 0;
   const diameter = {'1 บาท':2,'2 บาท':2.15,'5 บาท':2.4,'10 บาท':2.6}[s.coin];
-  const invalid = !(n>0 && m>0) || (isCoin ? Math.min(n,m)<=Number(s.center) || Number(s.center)<diameter+0.1 : !(Number(s.packW)>0 && Number(s.packH)>0 && Number(s.depth)>=0 && n>Number(s.packW) && m>Number(s.packH))) || capacity<Number(s.count) || (custom && !message.trim());
-  const structure = isCoin ? `แบบ ${s.model} พื้นที่วางเหรียญ ${s.center} × ${s.center} ซม. รองรับเหรียญ ${s.coin} ใช้กระดาษชิ้นเดียว พับล็อกไม่ใช้กาว ${s.model==='ซองพับแบน'?'มีฝาพับและสลักเสียบ':'มีกลีบตรงข้ามสองด้านพร้อมสลักและช่องกรีดที่สัมพันธ์กัน'}` : `แบบ ${s.model} ขนาดหลังพับ ${s.packW} × ${s.packH} × ${s.depth} ซม. วิธีประกอบ: ${s.join} ${bag?'มีแผงหน้าและหลัง หูหิ้วทั้งสองด้านตรงกัน แผงข้างและฐานรับน้ำหนัก':'มีแผงหน้าและหลัง ฝาปิดและแถบข้างตามความลึก'} ออกแบบแม่แบบแผ่ราบชิ้นเดียวพร้อมแถบประกอบที่สัมพันธ์กัน`;
+  const invalid = !(n>0 && m>0) || (isCoin ? Math.min(n,m)<=Number(s.center) || Number(s.center)<diameter+0.1 : !(Number(s.packW)>0 && Number(s.packH)>0 && (box ? Number(s.depth)>0 : Number(s.depth)>=0) && n>Number(s.packW) && m>Number(s.packH))) || capacity<Number(s.count) || (custom && !message.trim());
+  let structure = isCoin ? `แบบ ${s.model} พื้นที่วางเหรียญ ${s.center} × ${s.center} ซม. รองรับเหรียญ ${s.coin} ใช้กระดาษชิ้นเดียว พับล็อกไม่ใช้กาว ${s.model==='ซองพับแบน'?'มีฝาพับและสลักเสียบ':'มีกลีบตรงข้ามสองด้านพร้อมสลักและช่องกรีดที่สัมพันธ์กัน'}` : `แบบ ${s.model} ขนาดหลังพับ ${s.packW} × ${s.packH} × ${s.depth} ซม. วิธีประกอบ: ${s.join} ${bag?'มีแผงหน้าและหลัง หูหิ้วทั้งสองด้านตรงกัน แผงข้างและฐานรับน้ำหนัก':'มีแผงหน้าและหลัง ฝาปิดและแถบข้างตามความลึก'} ออกแบบแม่แบบแผ่ราบชิ้นเดียวพร้อมแถบประกอบที่สัมพันธ์กัน`;
+  if (box) {
+    const lid = s.model === 'กล่องฝาครอบแยก' ? 'แยกแม่แบบฐานและฝาครอบเป็นสองชิ้น ฝาครอบมีระยะเผื่อความหนากระดาษ จัดทั้งชุดลงกระดาษโดยไม่ซ้อนกัน' : 'แม่แบบชิ้นเดียว มีฐาน ผนังสี่ด้าน ฝาปิด และปีกประกอบที่สัมพันธ์กัน';
+    structure = `แบบ ${s.model} ขนาดหลังพับ กว้าง ${s.packW} × ยาว ${s.packH} × สูง ${s.depth} ซม. วิธีประกอบ: ${s.join} ${lid} ออกแบบฝาปิดตามรูปแบบที่เลือก พร้อมรอยพับ รอยตัด และช่องล็อกหรือแถบกาวตามวิธีประกอบ ตรวจสอบระยะเผื่อและความพอดีของฝา`;
+  }
   $('warning').textContent = invalid ? 'โปรดตรวจขนาดบรรจุภัณฑ์ ขนาดแม่แบบ จำนวนชิ้น หรือข้อความที่กรอก (ความจุแบบตารางประมาณ '+capacity+' ชิ้น)' : 'ขนาดจัดวางเบื้องต้นเหมาะสม ควรทดลองพับจริง';
   $('copy').disabled = invalid;
   $('download').disabled = invalid;
-  $('output').value = `MASTER PROMPT V2.3 — PAPER PACKAGING TEMPLATE\n\nคุณคือผู้เชี่ยวชาญ Graphic Design และ Paper Engineering สร้างภาพแม่แบบตามภาพอ้างอิง\n\n1. ข้อมูลการจัดงาน\nประเภทงาน: ${s.event}\nชื่อ: ${s.person||'ไม่แสดง'}\nวันที่: ${s.date||'ไม่แสดง'}\nข้อความหลัก: ${message}\nข้อความเพิ่มเติม: ${s.extra||'ไม่แสดง'}\n\n2. กราฟิก\nตัวละคร: ${s.character}\nสไตล์: ${s.style}\nโทนสี: ${s.color}\nองค์ประกอบ: ${s.decor}\n${s.photo?'ใช้ภาพบุคคลที่แนบ รักษาเอกลักษณ์':'ไม่ใช้ภาพถ่ายบุคคลจริง'}\n\n3. โครงสร้าง\nประเภท: ${s.kind}\n${structure}\nขนาดแม่แบบแผ่ราบ ${s.size} × ${s.flatH} ซม.\n${s.cut?'แสดงเส้นตัดทึบบาง':'ใช้ขอบชิ้นงานเป็นแนวตัด'}\n${s.fold?'แสดงเส้นพับประบาง':'ไม่แสดงเส้นพับประ'}\nแสดงช่องกรีดหรือแถบประกอบตามรูปแบบที่เลือก\n\n4. งานพิมพ์\n${s.paper} แนวตั้ง ${s.count} ชิ้นต่อหน้า ไม่ย่อขนาด ไม่ซ้อนทับ ความละเอียดเป้าหมาย 300 DPI กระดาษ 180–230 แกรม\n\n5. ภาพแม่แบบแผ่ราบ 2D มุมมองด้านบน พื้นหลังขาว ไม่มีมือจับ ไม่มีเหรียญ ไม่มีวิธีทำ ไม่มีลายน้ำ ห้ามเพิ่มข้อความเอง รักษาการสะกดทุกตัวอักษร ตรวจสอบขนาดและทดลองพับก่อนผลิต\n\n6. เพิ่มเติม\n${s.more||'ไม่มี'}\n\nสร้างภาพแม่แบบตามข้อมูลทั้งหมด`; 
+  $('output').value = `MASTER PROMPT V2.4 — PAPER PACKAGING TEMPLATE\n\nคุณคือผู้เชี่ยวชาญ Graphic Design และ Paper Engineering สร้างภาพแม่แบบตามภาพอ้างอิง\n\n1. ข้อมูลการจัดงาน\nประเภทงาน: ${s.event}\nชื่อ: ${s.person||'ไม่แสดง'}\nวันที่: ${s.date||'ไม่แสดง'}\nข้อความหลัก: ${message}\nข้อความเพิ่มเติม: ${s.extra||'ไม่แสดง'}\n\n2. กราฟิก\nตัวละคร: ${s.character}\nสไตล์: ${s.style}\nโทนสี: ${s.color}\nองค์ประกอบ: ${s.decor}\n${s.photo?'ใช้ภาพบุคคลที่แนบ รักษาเอกลักษณ์':'ไม่ใช้ภาพถ่ายบุคคลจริง'}\n\n3. โครงสร้าง\nประเภท: ${s.kind}\n${structure}\nขนาดแม่แบบแผ่ราบ ${s.size} × ${s.flatH} ซม.\n${s.cut?'แสดงเส้นตัดทึบบาง':'ใช้ขอบชิ้นงานเป็นแนวตัด'}\n${s.fold?'แสดงเส้นพับประบาง':'ไม่แสดงเส้นพับประ'}\nแสดงช่องกรีดหรือแถบประกอบตามรูปแบบที่เลือก\n\n4. งานพิมพ์\n${s.paper} แนวตั้ง ${s.count} ชิ้นต่อหน้า ไม่ย่อขนาด ไม่ซ้อนทับ ความละเอียดเป้าหมาย 300 DPI กระดาษ 180–230 แกรม\n\n5. ภาพแม่แบบแผ่ราบ 2D มุมมองด้านบน พื้นหลังขาว ไม่มีมือจับ ไม่มีเหรียญ ไม่มีวิธีทำ ไม่มีลายน้ำ ห้ามเพิ่มข้อความเอง รักษาการสะกดทุกตัวอักษร ตรวจสอบขนาดและทดลองพับก่อนผลิต\n\n6. เพิ่มเติม\n${s.more||'ไม่มี'}\n\nสร้างภาพแม่แบบตามข้อมูลทั้งหมด`; 
   try { localStorage.setItem('cfs-v1',JSON.stringify(s)); } catch(e) { /* storage unavailable */ }
 }
 let saved = {};
@@ -196,6 +205,11 @@ $('kind').addEventListener('change',() => {
   $('flatH').value = coin ? '11' : '24';
   $('count').value = coin ? '2' : '1';
   $('depth').value = $('kind').value === 'ซองใส่ของ' ? '0' : '2';
+  if ($('kind').value === 'กล่องพับพร้อมฝาปิด') {
+    $('packW').value = '5';
+    $('packH').value = '5';
+    $('depth').value = '3';
+  }
   update();
 });
 for (const id of Object.keys(defaults)) {
