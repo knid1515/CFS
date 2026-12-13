@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Coin Favor Studio | CFS V1.1</title>
+<title>Coin Favor Studio | CFS V1.2</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: system-ui,sans-serif; background: #f5f2fa; color: #29213b; }
@@ -35,14 +35,16 @@ small { color: #6b6078; }
 </style>
 </head>
 <body>
-<header><button id="toggle" aria-label="เมนู" aria-expanded="true">☰</button><strong>Coin Favor Studio · CFS V1.1</strong></header>
+<header><button id="toggle" aria-label="เมนู" aria-expanded="true">☰</button><strong>Coin Favor Studio · CFS V1.2</strong></header>
 <nav id="nav">
 <button data-page="editor" class="active">✦ สร้างพรอมต์</button>
+<button id="navPrompt">▤ คำสั่ง PROMPT</button>
 <button data-page="guide">▤ คู่มือการใช้งาน</button>
 </nav>
 <main>
 <section id="editor">
-<div class="hero"><h1>ออกแบบบรรจุภัณฑ์กระดาษ</h1><p>เหรียญโปรยทาน · ถุงหูหิ้ว · ซองใส่ของ</p><button class="secondary" id="start">เริ่มออกแบบ</button></div>
+<div class="hero"><h1>ออกแบบบรรจุภัณฑ์กระดาษ</h1><p>เหรียญโปรยทาน · ถุงหูหิ้ว · ซองใส่ของ</p><button class="secondary" id="start">เริ่มออกแบบ</button>
+<button id="heroPrompt">✨ สร้างคำสั่ง PROMPT</button></div>
 <div class="grid" id="fields">
 <div class="card"><h2>1. ข้อมูลการจัดงาน</h2>
 <label for="event">ประเภทงาน</label><select id="event"></select>
@@ -82,13 +84,14 @@ small { color: #6b6078; }
 </svg><svg id="packDiagram" hidden viewBox="0 0 300 300" width="100%"><g id="packArt"></g></svg><small>ภาพโครงสร้างจำลอง ไม่ใช่แบบตัดที่ผ่านการทดสอบ</small>
 </div>
 </div>
-<div class="card" style="margin-top:16px"><h2>5. คำสั่ง PROMPT แบบสด</h2>
+<div class="card" id="promptSection" style="margin-top:16px;scroll-margin-top:90px"><h2>5. คำสั่ง PROMPT แบบสด</h2>
 <label for="more">ข้อกำหนดเพิ่มเติม</label><textarea id="more" rows="2"></textarea>
+<button id="generateTop" style="width:100%;margin:12px 0">✨ สร้างคำสั่ง PROMPT ตามที่เลือก</button>
 <label for="output">คำสั่งที่สร้าง</label><textarea id="output" readonly rows="15"></textarea>
-<div class="actions"><button id="copy">คัดลอก PROMPT</button><button id="download" class="secondary">บันทึก TXT</button><button id="reset" class="secondary">คืนค่าเริ่มต้น</button></div>
+<div class="actions"><button id="generate">✨ สร้างคำสั่ง PROMPT</button><button id="copy">คัดลอก PROMPT</button><button id="download" class="secondary">บันทึก TXT</button><button id="reset" class="secondary">คืนค่าเริ่มต้น</button></div>
 </div>
 </section>
-<section id="guide" hidden><div class="card"><h1>คู่มือการใช้งาน</h1><p>1. เลือกประเภทงานและข้อความหลัก หรือกรอกข้อความเอง</p><p>2. กรอกชื่อ วันที่ เลือกตัวละครและโทนสี</p><p>3. เลือกประเภทชิ้นงาน รูปแบบ ขนาดหลังพับ ขนาดแม่แบบแผ่ราบ และกระดาษ ตรวจคำเตือนเรื่องขนาด</p><p>4. คัดลอก PROMPT ไปยังเครื่องมือสร้างภาพ AI พร้อมแนบภาพอ้างอิงถ้าต้องการ</p><p>5. ตรวจข้อความ ปรับขนาดภาพในโปรแกรมจัดพิมพ์ และทดลองตัดพับก่อนผลิต</p><p>โปรแกรมสร้างคำสั่งเท่านั้น ไม่เรียก AI โดยตรง และไม่รับรองความพอดีของสลักล็อก ข้อมูลบันทึกในเบราว์เซอร์เครื่องนี้</p><h2>ติดตั้ง GitHub Pages</h2><p>สร้าง repository แล้วอัปโหลด index.html ที่ root จากนั้นเปิด Settings → Pages → Deploy from a branch → main / root → Save</p></div></section>
+<section id="guide" hidden><div class="card"><h1>คู่มือการใช้งาน</h1><p>1. เลือกประเภทงานและข้อความหลัก หรือกรอกข้อความเอง</p><p>2. กรอกชื่อ วันที่ เลือกตัวละครและโทนสี</p><p>3. เลือกประเภทชิ้นงาน รูปแบบ ขนาดหลังพับ ขนาดแม่แบบแผ่ราบ และกระดาษ ตรวจคำเตือนเรื่องขนาด</p><p>4. กดสร้างคำสั่ง PROMPT แล้วคัดลอก PROMPT ไปยังเครื่องมือสร้างภาพ AI พร้อมแนบภาพอ้างอิงถ้าต้องการ</p><p>5. ตรวจข้อความ ปรับขนาดภาพในโปรแกรมจัดพิมพ์ และทดลองตัดพับก่อนผลิต</p><p>โปรแกรมสร้างคำสั่งเท่านั้น ไม่เรียก AI โดยตรง และไม่รับรองความพอดีของสลักล็อก ข้อมูลบันทึกในเบราว์เซอร์เครื่องนี้</p><h2>ติดตั้ง GitHub Pages</h2><p>สร้าง repository แล้วอัปโหลด index.html ที่ root จากนั้นเปิด Settings → Pages → Deploy from a branch → main / root → Save</p></div></section>
 </main><div id="toast" role="status" hidden></div>
 <script>
 'use strict';
@@ -174,7 +177,7 @@ function update() {
   $('warning').textContent = invalid ? 'โปรดตรวจขนาดบรรจุภัณฑ์ ขนาดแม่แบบ จำนวนชิ้น หรือข้อความที่กรอก (ความจุแบบตารางประมาณ '+capacity+' ชิ้น)' : 'ขนาดจัดวางเบื้องต้นเหมาะสม ควรทดลองพับจริง';
   $('copy').disabled = invalid;
   $('download').disabled = invalid;
-  $('output').value = `MASTER PROMPT V2.2 — PAPER PACKAGING TEMPLATE\n\nคุณคือผู้เชี่ยวชาญ Graphic Design และ Paper Engineering สร้างภาพแม่แบบตามภาพอ้างอิง\n\n1. ข้อมูลการจัดงาน\nประเภทงาน: ${s.event}\nชื่อ: ${s.person||'ไม่แสดง'}\nวันที่: ${s.date||'ไม่แสดง'}\nข้อความหลัก: ${message}\nข้อความเพิ่มเติม: ${s.extra||'ไม่แสดง'}\n\n2. กราฟิก\nตัวละคร: ${s.character}\nสไตล์: ${s.style}\nโทนสี: ${s.color}\nองค์ประกอบ: ${s.decor}\n${s.photo?'ใช้ภาพบุคคลที่แนบ รักษาเอกลักษณ์':'ไม่ใช้ภาพถ่ายบุคคลจริง'}\n\n3. โครงสร้าง\nประเภท: ${s.kind}\n${structure}\nขนาดแม่แบบแผ่ราบ ${s.size} × ${s.flatH} ซม.\n${s.cut?'แสดงเส้นตัดทึบบาง':'ใช้ขอบชิ้นงานเป็นแนวตัด'}\n${s.fold?'แสดงเส้นพับประบาง':'ไม่แสดงเส้นพับประ'}\nแสดงช่องกรีดหรือแถบประกอบตามรูปแบบที่เลือก\n\n4. งานพิมพ์\n${s.paper} แนวตั้ง ${s.count} ชิ้นต่อหน้า ไม่ย่อขนาด ไม่ซ้อนทับ ความละเอียดเป้าหมาย 300 DPI กระดาษ 180–230 แกรม\n\n5. ภาพแม่แบบแผ่ราบ 2D มุมมองด้านบน พื้นหลังขาว ไม่มีมือจับ ไม่มีเหรียญ ไม่มีวิธีทำ ไม่มีลายน้ำ ห้ามเพิ่มข้อความเอง รักษาการสะกดทุกตัวอักษร ตรวจสอบขนาดและทดลองพับก่อนผลิต\n\n6. เพิ่มเติม\n${s.more||'ไม่มี'}\n\nสร้างภาพแม่แบบตามข้อมูลทั้งหมด`; 
+  $('output').value = `MASTER PROMPT V2.3 — PAPER PACKAGING TEMPLATE\n\nคุณคือผู้เชี่ยวชาญ Graphic Design และ Paper Engineering สร้างภาพแม่แบบตามภาพอ้างอิง\n\n1. ข้อมูลการจัดงาน\nประเภทงาน: ${s.event}\nชื่อ: ${s.person||'ไม่แสดง'}\nวันที่: ${s.date||'ไม่แสดง'}\nข้อความหลัก: ${message}\nข้อความเพิ่มเติม: ${s.extra||'ไม่แสดง'}\n\n2. กราฟิก\nตัวละคร: ${s.character}\nสไตล์: ${s.style}\nโทนสี: ${s.color}\nองค์ประกอบ: ${s.decor}\n${s.photo?'ใช้ภาพบุคคลที่แนบ รักษาเอกลักษณ์':'ไม่ใช้ภาพถ่ายบุคคลจริง'}\n\n3. โครงสร้าง\nประเภท: ${s.kind}\n${structure}\nขนาดแม่แบบแผ่ราบ ${s.size} × ${s.flatH} ซม.\n${s.cut?'แสดงเส้นตัดทึบบาง':'ใช้ขอบชิ้นงานเป็นแนวตัด'}\n${s.fold?'แสดงเส้นพับประบาง':'ไม่แสดงเส้นพับประ'}\nแสดงช่องกรีดหรือแถบประกอบตามรูปแบบที่เลือก\n\n4. งานพิมพ์\n${s.paper} แนวตั้ง ${s.count} ชิ้นต่อหน้า ไม่ย่อขนาด ไม่ซ้อนทับ ความละเอียดเป้าหมาย 300 DPI กระดาษ 180–230 แกรม\n\n5. ภาพแม่แบบแผ่ราบ 2D มุมมองด้านบน พื้นหลังขาว ไม่มีมือจับ ไม่มีเหรียญ ไม่มีวิธีทำ ไม่มีลายน้ำ ห้ามเพิ่มข้อความเอง รักษาการสะกดทุกตัวอักษร ตรวจสอบขนาดและทดลองพับก่อนผลิต\n\n6. เพิ่มเติม\n${s.more||'ไม่มี'}\n\nสร้างภาพแม่แบบตามข้อมูลทั้งหมด`; 
   try { localStorage.setItem('cfs-v1',JSON.stringify(s)); } catch(e) { /* storage unavailable */ }
 }
 let saved = {};
@@ -235,6 +238,7 @@ $('toggle').onclick = () => toggle(!document.body.classList.contains('closed'));
 if (innerWidth <= 800) toggle(true);
 for (const button of document.querySelectorAll('[data-page]')) {
   button.onclick = () => {
+    $('navPrompt').classList.remove('active');
     for (const b of document.querySelectorAll('[data-page]')) b.classList.toggle('active',b===button);
     $('editor').hidden = button.dataset.page !== 'editor';
     $('guide').hidden = button.dataset.page !== 'guide';
@@ -242,6 +246,27 @@ for (const button of document.querySelectorAll('[data-page]')) {
     window.scrollTo(0,0);
   };
 }
+function openPrompt() {
+  $('editor').hidden = false;
+  $('guide').hidden = true;
+  for (const button of document.querySelectorAll('[data-page]')) {
+    button.classList.remove('active');
+  }
+  $('navPrompt').classList.add('active');
+  if (innerWidth <= 800) {
+    toggle(true);
+  }
+  update();
+  $('promptSection').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('navPrompt').onclick = openPrompt;
+function generatePrompt() {
+  openPrompt();
+  toast('สร้างคำสั่ง PROMPT ตามข้อมูลที่เลือกแล้ว');
+}
+$('heroPrompt').onclick = generatePrompt;
+$('generate').onclick = generatePrompt;
+$('generateTop').onclick = generatePrompt;
 $('start').onclick = () => $('fields').scrollIntoView({behavior:'smooth'});
 update();
 </script>
