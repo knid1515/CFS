@@ -2,7 +2,7 @@
 
 ## โปรแกรมสร้างพรอมต์ออกแบบเหรียญโปรยทานและบรรจุภัณฑ์
 
-![Version](https://img.shields.io/badge/Version-1.5-7936ad)
+![Version](https://img.shields.io/badge/Version-1.6-7936ad)
 ![Platform](https://img.shields.io/badge/Platform-GitHub%20Pages-blue)
 ![HTML](https://img.shields.io/badge/HTML-Single%20File-orange)
 
@@ -118,3 +118,9 @@ URL เป้าหมาย: https://knid1515.github.io/CFS/
 - อาคารเรียน ๔ ชั้น
 - รองรับการเลือกหลายรายการและบันทึก Local Storage
 - อัปเดต MASTER PROMPT V2.6
+
+## V1.6 — AI Quick Access Edition
+
+- เพิ่มปุ่มเปิด ChatGPT และ Gemini ในแท็บใหม่บริเวณคำสั่ง PROMPT
+- คัดลอกคำสั่งก่อนเปิด AI แล้ววางด้วยตนเอง ไม่ส่งข้อมูลอัตโนมัติ
+- คง MASTER PROMPT V2.6 และองค์ประกอบตกแต่ง 16 รายการ
