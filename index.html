@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Coin Favor Studio | CFS V1.3</title>
+<title>Coin Favor Studio | CFS V1.4</title>
 <style>
 * { box-sizing: border-box; }
 body { margin: 0; font-family: system-ui,sans-serif; background: #f5f2fa; color: #29213b; }
@@ -35,7 +35,7 @@ small { color: #6b6078; }
 </style>
 </head>
 <body>
-<header><button id="toggle" aria-label="เมนู" aria-expanded="true">☰</button><strong>Coin Favor Studio · CFS V1.3</strong></header>
+<header><button id="toggle" aria-label="เมนู" aria-expanded="true">☰</button><strong>Coin Favor Studio · CFS V1.4</strong></header>
 <nav id="nav">
 <button data-page="editor" class="active">✦ สร้างพรอมต์</button>
 <button id="navPrompt">▤ คำสั่ง PROMPT</button>
@@ -58,7 +58,21 @@ small { color: #6b6078; }
 <label for="character">ตัวละคร</label><select id="character"></select>
 <label for="style">สไตล์</label><select id="style"></select>
 <label for="color">โทนสี</label><select id="color"></select>
-<label for="decor">องค์ประกอบตกแต่ง</label><textarea id="decor" rows="3"></textarea>
+<label>องค์ประกอบตกแต่ง (เลือกได้หลายข้อ)</label>
+<div id="decorChoices" style="display:grid;gap:8px">
+<label><input type="checkbox" id="decorTemple"> วัดไทยและเจดีย์</label>
+<label><input type="checkbox" id="decorFlowers"> ดอกไม้สีชมพู</label>
+<label><input type="checkbox" id="decorLotus"> ดอกบัว</label>
+<label><input type="checkbox" id="decorGold"> ประกายดาว</label>
+<label><input type="checkbox" id="decorThai"> ลายไทยสีทอง</label>
+<label><input type="checkbox" id="decorGarland"> พวงมาลัยดอกไม้</label>
+<label><input type="checkbox" id="decorRibbon"> ริบบิ้นและโบว์</label>
+<label><input type="checkbox" id="decorNature"> ใบไม้และธรรมชาติ</label>
+<label><input type="checkbox" id="decorHeart"> หัวใจและลูกโป่ง</label>
+<label><input type="checkbox" id="decorFrame"> กรอบทองหรูหรา</label>
+</div>
+<label for="decor">องค์ประกอบเพิ่มเติม (กำหนดเอง)</label>
+<textarea id="decor" rows="3" placeholder="ระบุเพิ่มเติม"></textarea>
 <label><input type="checkbox" id="photo"> ใช้ภาพบุคคลอ้างอิง (แนบใน AI ภายหลัง)</label>
 </div>
 <div class="card"><h2>3. โครงสร้างและงานพิมพ์</h2>
@@ -130,7 +144,7 @@ options('kind',Object.keys(models));
 function modelOptions() {
   options('model',models[$('kind').value]);
 }
-const defaults = {kind:'เหรียญโปรยทาน',model:'สลักหัวใจ 4 กลีบ',packW:'6',packH:'8',depth:'2',join:'สลักล็อกไม่ใช้กาว',flatH:'11',event:'งานเกษียณอายุราชการ',message:'สุขใจวัยเกษียณ',custom:'',person:'วัฒนชาต ทัศนศร',date:'๓๐ กันยายน ๒๕๖๙',extra:'',character:chars[3],style:'การ์ตูน 3D Chibi',color:'สีม่วง',decor:'วัดไทย เจดีย์ ดอกไม้สีชมพู และประกายดาว',photo:false,coin:'10 บาท',center:'3',size:'11',paper:'A4',count:'2',cut:true,fold:true,more:''};
+const defaults = {kind:'เหรียญโปรยทาน',model:'สลักหัวใจ 4 กลีบ',packW:'6',packH:'8',depth:'2',join:'สลักล็อกไม่ใช้กาว',flatH:'11',event:'งานเกษียณอายุราชการ',message:'สุขใจวัยเกษียณ',custom:'',person:'วัฒนชาต ทัศนศร',date:'๓๐ กันยายน ๒๕๖๙',extra:'',character:chars[3],style:'การ์ตูน 3D Chibi',color:'สีม่วง',decorTemple:true,decorFlowers:true,decorLotus:false,decorGold:true,decorThai:false,decorGarland:false,decorRibbon:false,decorNature:false,decorHeart:false,decorFrame:false,decor:'',photo:false,coin:'10 บาท',center:'3',size:'11',paper:'A4',count:'2',cut:true,fold:true,more:''};
 function messageOptions() {
   options('message',[...messages[$('event').value],'กำหนดข้อความเอง']);
 }
@@ -152,6 +166,19 @@ function state() {
 }
 function update() {
   const s = state();
+  const decorationOptions = {
+    decorTemple: 'วัดไทยและเจดีย์',
+    decorFlowers: 'ดอกไม้สีชมพู',
+    decorLotus: 'ดอกบัว',
+    decorGold: 'ประกายดาว',
+    decorThai: 'ลายไทยสีทอง',
+    decorGarland: 'พวงมาลัยดอกไม้',
+    decorRibbon: 'ริบบิ้นและโบว์',
+    decorNature: 'ใบไม้และธรรมชาติ',
+    decorHeart: 'หัวใจและลูกโป่ง',
+    decorFrame: 'กรอบทองหรูหรา'
+  };
+  const decoration = [...Object.entries(decorationOptions).filter(([id]) => s[id]).map(([,value]) => value), s.decor.trim()].filter(Boolean).join(' / ') || 'ไม่เพิ่มองค์ประกอบตกแต่ง';
   const custom = s.message === 'กำหนดข้อความเอง';
   $('customBox').hidden = !custom;
   const message = custom ? s.custom : s.message;
@@ -186,7 +213,7 @@ function update() {
   $('warning').textContent = invalid ? 'โปรดตรวจขนาดบรรจุภัณฑ์ ขนาดแม่แบบ จำนวนชิ้น หรือข้อความที่กรอก (ความจุแบบตารางประมาณ '+capacity+' ชิ้น)' : 'ขนาดจัดวางเบื้องต้นเหมาะสม ควรทดลองพับจริง';
   $('copy').disabled = invalid;
   $('download').disabled = invalid;
-  $('output').value = `MASTER PROMPT V2.4 — PAPER PACKAGING TEMPLATE\n\nคุณคือผู้เชี่ยวชาญ Graphic Design และ Paper Engineering สร้างภาพแม่แบบตามภาพอ้างอิง\n\n1. ข้อมูลการจัดงาน\nประเภทงาน: ${s.event}\nชื่อ: ${s.person||'ไม่แสดง'}\nวันที่: ${s.date||'ไม่แสดง'}\nข้อความหลัก: ${message}\nข้อความเพิ่มเติม: ${s.extra||'ไม่แสดง'}\n\n2. กราฟิก\nตัวละคร: ${s.character}\nสไตล์: ${s.style}\nโทนสี: ${s.color}\nองค์ประกอบ: ${s.decor}\n${s.photo?'ใช้ภาพบุคคลที่แนบ รักษาเอกลักษณ์':'ไม่ใช้ภาพถ่ายบุคคลจริง'}\n\n3. โครงสร้าง\nประเภท: ${s.kind}\n${structure}\nขนาดแม่แบบแผ่ราบ ${s.size} × ${s.flatH} ซม.\n${s.cut?'แสดงเส้นตัดทึบบาง':'ใช้ขอบชิ้นงานเป็นแนวตัด'}\n${s.fold?'แสดงเส้นพับประบาง':'ไม่แสดงเส้นพับประ'}\nแสดงช่องกรีดหรือแถบประกอบตามรูปแบบที่เลือก\n\n4. งานพิมพ์\n${s.paper} แนวตั้ง ${s.count} ชิ้นต่อหน้า ไม่ย่อขนาด ไม่ซ้อนทับ ความละเอียดเป้าหมาย 300 DPI กระดาษ 180–230 แกรม\n\n5. ภาพแม่แบบแผ่ราบ 2D มุมมองด้านบน พื้นหลังขาว ไม่มีมือจับ ไม่มีเหรียญ ไม่มีวิธีทำ ไม่มีลายน้ำ ห้ามเพิ่มข้อความเอง รักษาการสะกดทุกตัวอักษร ตรวจสอบขนาดและทดลองพับก่อนผลิต\n\n6. เพิ่มเติม\n${s.more||'ไม่มี'}\n\nสร้างภาพแม่แบบตามข้อมูลทั้งหมด`; 
+  $('output').value = `MASTER PROMPT V2.5 — PAPER PACKAGING TEMPLATE\n\nคุณคือผู้เชี่ยวชาญ Graphic Design และ Paper Engineering สร้างภาพแม่แบบตามภาพอ้างอิง\n\n1. ข้อมูลการจัดงาน\nประเภทงาน: ${s.event}\nชื่อ: ${s.person||'ไม่แสดง'}\nวันที่: ${s.date||'ไม่แสดง'}\nข้อความหลัก: ${message}\nข้อความเพิ่มเติม: ${s.extra||'ไม่แสดง'}\n\n2. กราฟิก\nตัวละคร: ${s.character}\nสไตล์: ${s.style}\nโทนสี: ${s.color}\nองค์ประกอบ: ${decoration}\n${s.photo?'ใช้ภาพบุคคลที่แนบ รักษาเอกลักษณ์':'ไม่ใช้ภาพถ่ายบุคคลจริง'}\n\n3. โครงสร้าง\nประเภท: ${s.kind}\n${structure}\nขนาดแม่แบบแผ่ราบ ${s.size} × ${s.flatH} ซม.\n${s.cut?'แสดงเส้นตัดทึบบาง':'ใช้ขอบชิ้นงานเป็นแนวตัด'}\n${s.fold?'แสดงเส้นพับประบาง':'ไม่แสดงเส้นพับประ'}\nแสดงช่องกรีดหรือแถบประกอบตามรูปแบบที่เลือก\n\n4. งานพิมพ์\n${s.paper} แนวตั้ง ${s.count} ชิ้นต่อหน้า ไม่ย่อขนาด ไม่ซ้อนทับ ความละเอียดเป้าหมาย 300 DPI กระดาษ 180–230 แกรม\n\n5. ภาพแม่แบบแผ่ราบ 2D มุมมองด้านบน พื้นหลังขาว ไม่มีมือจับ ไม่มีเหรียญ ไม่มีวิธีทำ ไม่มีลายน้ำ ห้ามเพิ่มข้อความเอง รักษาการสะกดทุกตัวอักษร ตรวจสอบขนาดและทดลองพับก่อนผลิต\n\n6. เพิ่มเติม\n${s.more||'ไม่มี'}\n\nสร้างภาพแม่แบบตามข้อมูลทั้งหมด`; 
   try { localStorage.setItem('cfs-v1',JSON.stringify(s)); } catch(e) { /* storage unavailable */ }
 }
 let saved = {};
